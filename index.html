@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>White Whales</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --deep: #020c1b; --mid: #0a1f3c; --light: #0e2d5a;
+      --foam: #e8f4f8; --white: #ffffff; --accent: #7ec8e3; --glow: #a8d8ea;
+    }
+    html, body { height: 100%; font-family: 'Georgia', serif; background: var(--deep); color: var(--foam); overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse at 20% 80%, #0d3b6e55 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, #0a2a5e44 0%, transparent 60%),
+                  linear-gradient(180deg, #020c1b 0%, #061a33 50%, #0a2444 100%);
+      z-index: 0;
+    }
+    .bubbles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .bubble {
+      position: absolute; bottom: -60px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25), rgba(126,200,227,0.05));
+      border: 1px solid rgba(126,200,227,0.2);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(-110vh) translateX(30px) scale(1.1); opacity: 0; }
+    }
+    .waves { position: fixed; bottom: 0; left: 0; right: 0; height: 160px; z-index: 1; overflow: hidden; }
+    .waves svg { width: 200%; animation: wave-move 8s linear infinite; }
+    @keyframes wave-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .page { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; }
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 3rem;
+      background: rgba(2,12,27,0.6); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(126,200,227,0.15);
+    }
+    .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.4rem; font-weight: bold; letter-spacing: 0.05em; color: var(--white); }
+    .logo span { font-size: 1.8rem; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--glow); text-decoration: none; font-size: 0.95rem; letter-spacing: 0.05em; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--white); }
+    .hero {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 5rem 2rem 10rem;
+    }
+    .whale-icon { font-size: 7rem; animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 30px rgba(126,200,227,0.6)); margin-bottom: 1.5rem; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    .hero h1 { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: normal; letter-spacing: 0.08em; color: var(--white); text-shadow: 0 0 40px rgba(126,200,227,0.5); margin-bottom: 1rem; }
+    .hero p { font-size: clamp(1rem, 2.5vw, 1.3rem); color: var(--glow); max-width: 540px; line-height: 1.7; margin-bottom: 2.5rem; }
+    .btn {
+      display: inline-block; padding: 0.85rem 2.5rem;
+      background: transparent; border: 1px solid var(--accent); color: var(--accent);
+      border-radius: 50px; font-size: 1rem; letter-spacing: 0.1em; text-decoration: none;
+      transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+    .btn:hover { background: var(--accent); color: var(--deep); box-shadow: 0 0 30px rgba(126,200,227,0.4); }
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem; padding: 4rem 3rem;
+      background: rgba(6,26,51,0.5); backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(126,200,227,0.1);
+    }
+    .card {
+      background: rgba(14,45,90,0.4); border: 1px solid rgba(126,200,227,0.15);
+      border-radius: 16px; padding: 2rem; text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(126,200,227,0.15); }
+    .card .icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .card h3 { color: var(--white); margin-bottom: 0.5rem; font-size: 1.1rem; letter-spacing: 0.05em; }
+    .card p { color: var(--glow); font-size: 0.9rem; line-height: 1.6; }
+    footer { text-align: center; padding: 1.5rem; color: rgba(168,216,234,0.4); font-size: 0.8rem; letter-spacing: 0.05em; border-top: 1px solid rgba(126,200,227,0.08); }
+    @media (max-width: 600px) { nav { padding: 1rem 1.5rem; } .nav-links { gap: 1rem; } .cards { padding: 2rem 1.5rem; } }
+  </style>
+</head>
+<body>
+<div class="bubbles" id="bubbles"></div>
+<div class="waves">
+  <svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path fill="rgba(14,45,90,0.4)" d="M0,80 C360,160 720,0 1080,80 C1260,120 1380,60 1440,80 L1440,160 L0,160 Z"/>
+    <path fill="rgba(126,200,227,0.06)" d="M0,110 C300,50 600,140 900,100 C1100,70 1300,130 1440,110 L1440,160 L0,160 Z"/>
+  </svg>
+</div>
+<div class="page">
+  <nav>
+    <div class="logo"><span>🐋</span> White Whales</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#discover">Discover</a></li>
+      <li><a href="#mission">Mission</a></li>
+    </ul>
+  </nav>
+  <section class="hero" id="about">
+    <div class="whale-icon">🐋</div>
+    <h1>White Whales</h1>
+    <p>Majestic giants of the deep ocean — guardians of the sea, symbols of mystery and wonder since the beginning of time.</p>
+    <a href="#discover" class="btn">Dive Deeper</a>
+  </section>
+  <section class="cards" id="discover">
+    <div class="card"><div class="icon">🌊</div><h3>Ocean Depths</h3><p>White whales roam the Arctic and sub-Arctic waters, diving to extraordinary depths in search of prey.</p></div>
+    <div class="card"><div class="icon">🔬</div><h3>Biology</h3><p>Known as belugas, these cetaceans are celebrated for their distinctive white colouration and vocal nature.</p></div>
+    <div class="card"><div class="icon">🎵</div><h3>Song of the Sea</h3><p>Called "canaries of the sea", white whales communicate through a rich repertoire of clicks, whistles and calls.</p></div>
+    <div class="card" id="mission"><div class="icon">🛡️</div><h3>Conservation</h3><p>Protecting white whale habitats is vital. Climate change and pollution threaten their Arctic home every day.</p></div>
+  </section>
+  <footer>&copy; 2026 White Whales &mdash; whale.2rku.net</footer>
+</div>
+<script>
+  const container = document.getElementById('bubbles');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.random() * 40 + 10;
+    b.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*10+8}s;animation-delay:${Math.random()*10}s;`;
+    container.appendChild(b);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'}); });
+  });
+</script>
+</body>
+</html>
